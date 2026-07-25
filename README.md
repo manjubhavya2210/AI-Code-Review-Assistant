@@ -226,6 +226,3 @@ https://github.com/manjubhavya2210
 
 ---
 
-# 📄 License
-
-This project is licensed under the MIT License.

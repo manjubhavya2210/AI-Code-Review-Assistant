@@ -3,14 +3,17 @@ const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
+const path = require('path');
 const prisma = require('./config/prisma');
 const errorHandler = require('./middleware/errorHandler');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
-const path = require('path');
+// Load environment variables immediately before any configuration with override: true
+const result = dotenv.config({
+  path: path.join(__dirname, '.env'),
+  override: true,
+});
 
-// Load environment variables immediately before any configuration
-const result = dotenv.config({ path: path.join(__dirname, '.env') });
 if (result.parsed) {
   for (const key of Object.keys(result.parsed)) {
     process.env[key] = result.parsed[key];
@@ -93,7 +96,7 @@ const PORT = process.env.PORT || 5000;
 // Initialize Database Connection and start server
 const startServer = async () => {
   console.log('[Server]: Initializing database connection...');
-  
+
   try {
     await prisma.$connect();
     console.log('[Server]: SQLite database connected via Prisma.');
@@ -103,13 +106,26 @@ const startServer = async () => {
   }
 
   const server = app.listen(PORT, () => {
+    const openRouterKey = process.env.OPENROUTER_API_KEY;
+    const geminiKey = process.env.GEMINI_API_KEY;
+
+    const hasOpenRouter = !!(openRouterKey && openRouterKey.trim() !== '' && !openRouterKey.includes('your_openrouter_api_key'));
+    const hasGemini = !!(geminiKey && geminiKey.trim() !== '' && !geminiKey.includes('your_gemini_api_key'));
+
+    const model = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
+    const activeEngine = hasOpenRouter ? `OpenRouter (${model})` : hasGemini ? 'Google Gen AI Direct' : 'NONE';
+
     console.log(`
 =====================================================
 🚀 AI Code Review Assistant API Server running on port ${PORT}
 🌍 Environment: ${process.env.NODE_ENV || 'development'}
 🔗 Health Check: http://localhost:${PORT}/api/health
-=====================================================
-    `);
+-----------------------------------------------------
+🤖 [AI Engine Initialization Diagnostics]
+- Active Engine Target : ${activeEngine}
+- OPENROUTER_API_KEY   : ${hasOpenRouter ? 'CONFIGURED' : 'NOT SET'}
+- GEMINI_API_KEY       : ${hasGemini ? 'CONFIGURED' : 'NOT SET'}
+=====================================================\n`);
   });
 
   // Handle unhandled promise rejections gracefully

@@ -8,6 +8,7 @@
     "server": "npm run dev --prefix backend"
   },
   "dependencies": {
+    "@google/genai": "^2.13.0",
     "concurrently": "^8.2.2"
   }
 }

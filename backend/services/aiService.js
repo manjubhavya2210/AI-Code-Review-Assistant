@@ -1,4 +1,4 @@
-const { GoogleGenAI } = require('@google/genai');
+const OpenAI = require('openai');
 
 const SYSTEM_PROMPT = `
 You are a Staff Software Engineer, Security Auditor, and Principal Code Reviewer.
@@ -55,40 +55,54 @@ const extractScoreFromReview = (markdown) => {
 };
 
 /**
- * Main Google Gemini Review Generator Function using official @google/genai SDK
+ * Main Code Review Generator using OpenRouter API
  */
 const generateCodeReview = async (language, sourceCode, userPrompt) => {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  const modelName = process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash';
 
-  if (!apiKey || apiKey.trim() === '' || apiKey.includes('your_gemini_api_key')) {
-    throw new Error('Gemini API key is not configured.');
+  if (!apiKey || apiKey.trim() === '' || apiKey.includes('your_openrouter_api_key')) {
+    throw new Error(
+      'OPENROUTER_API_KEY is not configured. Please add OPENROUTER_API_KEY=sk-or-v1-... in backend/.env.'
+    );
   }
 
-  const ai = new GoogleGenAI({ apiKey });
-  const modelName = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+  const openai = new OpenAI({
+    baseURL: 'https://openrouter.ai/api/v1',
+    apiKey: apiKey,
+    defaultHeaders: {
+      'HTTP-Referer': process.env.CLIENT_URL || 'http://localhost:5173',
+      'X-Title': 'AI Code Review Assistant',
+    },
+  });
 
   const promptText = `Programming Language: ${language}\n\nUser Review Custom Instructions:\n${userPrompt || 'Perform a standard code audit.'}\n\nSource Code to Review:\n\`\`\`${language}\n${sourceCode}\n\`\`\``;
 
   try {
-    const response = await ai.models.generateContent({
+    const response = await openai.chat.completions.create({
       model: modelName,
-      contents: promptText,
-      config: {
-        systemInstruction: SYSTEM_PROMPT,
-        temperature: 0.3,
-      },
+      messages: [
+        { role: 'system', content: SYSTEM_PROMPT },
+        { role: 'user', content: promptText },
+      ],
+      temperature: 0.3,
+      max_tokens: 3500,
     });
 
-    const markdown = response.text || '';
+    const markdown = response.choices?.[0]?.message?.content || '';
     if (!markdown) {
-      throw new Error('Gemini API returned an empty response.');
+      throw new Error('OpenRouter returned an empty completion response.');
     }
 
     const score = extractScoreFromReview(markdown);
     return { markdown, score };
   } catch (error) {
-    console.error('[Gemini AI Service Error]:', error.message);
-    throw new Error(`Gemini API Error: ${error.message}`);
+    console.error('===== OPENROUTER SERVICE ERROR =====');
+    console.error(error);
+    console.error('===================================');
+
+    const errStr = String(error.message || '');
+    throw new Error(`OpenRouter Code Review Failed: ${errStr}`);
   }
 };
 

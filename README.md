@@ -1,60 +1,92 @@
-# AI Code Review Assistant 🚀
+# 🤖 AI Code Review Assistant
 
-A full-stack AI-powered web application that analyzes source code using **Google Gemini AI** and provides intelligent code reviews, bug detection, optimization suggestions, complexity analysis, and best-practice recommendations.
+An AI-powered full-stack web application that analyzes source code using **Large Language Models (LLMs)** via **OpenRouter** and provides detailed code reviews, bug detection, optimization suggestions, security analysis, complexity analysis, and refactored code recommendations.
 
-Built using **React, Vite, Tailwind CSS, Monaco Editor, Express.js, SQLite, Prisma ORM, JWT Authentication, and Google Gemini AI**.
+Built with **React, Vite, Tailwind CSS, Monaco Editor, Express.js, Prisma ORM, SQLite, JWT Authentication, and OpenRouter (Google Gemini 2.5 Flash).**
 
 ---
 
-# ✨ Features
+## 📌 Features
 
-- 🔐 Secure JWT Authentication
-  - Register
-  - Login
-  - Logout
-  - Forgot Password
-  - Reset Password
+### 🔐 Authentication
 
-- 💻 Monaco Code Editor
-  - Syntax highlighting
-  - Multiple programming languages
-  - Copy
-  - Paste
-  - Clear Editor
-  - Theme Support
+- User Registration
+- Secure Login
+- Logout
+- JWT Authentication
+- Forgot Password
+- Reset Password
 
-- 🤖 AI Code Review using Google Gemini
-  - Executive Summary
-  - Bug Detection
-  - Logic Explanation
-  - Security Analysis
-  - Code Smells
-  - Performance Suggestions
-  - Best Practices
-  - Time Complexity
-  - Space Complexity
-  - Refactored Code Suggestions
-  - Overall Rating
+### 💻 Code Editor
 
-- 📊 Dashboard
-  - Total Reviews
-  - Average Score
-  - Recent Reviews
-  - Analytics
+- Monaco Editor
+- Syntax Highlighting
+- Multiple Programming Languages
+- Copy Code
+- Paste Code
+- Clear Editor
+- Responsive Layout
 
-- 📜 Review History
-  - Search Reviews
-  - View Details
-  - Delete Reviews
-  - Sorting
+### 🤖 AI Code Review
 
-- 👤 User Profile
+- Executive Summary
+- Overall Code Score
+- Bug Detection
+- Logic Explanation
+- Performance Analysis
+- Security Analysis
+- Code Quality Review
+- Best Practice Suggestions
+- Time Complexity Analysis
+- Space Complexity Analysis
+- Refactored Code
+- Final Verdict
 
-- ⚙️ Settings
+### 📊 Dashboard
 
-- 🌙 Dark / Light Theme
+- Total Reviews
+- Average Score
+- Recent Reviews
+- User Statistics
 
-- 📱 Fully Responsive Design
+### 📜 Review History
+
+- View Previous Reviews
+- Search Reviews
+- Delete Reviews
+- Sort Reviews
+
+### 👤 User Profile
+
+- Profile Management
+
+### 🎨 User Interface
+
+- Modern Responsive Design
+- Mobile Friendly
+- Clean Dashboard
+- Tailwind CSS Styling
+
+---
+
+# 🏗 Architecture
+
+```
+                    React + Vite Frontend
+                             │
+                             │ REST API
+                             ▼
+                    Express.js Backend
+                             │
+                             ▼
+                 OpenRouter API Gateway
+                             │
+                             ▼
+             Google Gemini 2.5 Flash Model
+                             │
+                             ▼
+                 Prisma ORM + SQLite Database
+```
 
 ---
 
@@ -62,7 +94,7 @@ Built using **React, Vite, Tailwind CSS, Monaco Editor, Express.js, SQLite, Pris
 
 ## Frontend
 
-- React
+- React.js
 - Vite
 - Tailwind CSS
 - React Router DOM
@@ -80,16 +112,17 @@ Built using **React, Vite, Tailwind CSS, Monaco Editor, Express.js, SQLite, Pris
 
 - Node.js
 - Express.js
-- JWT Authentication
-- bcryptjs
 - Prisma ORM
 - SQLite
-- Google Gemini SDK (@google/genai)
-- Helmet
-- CORS
-- Morgan
+- JWT Authentication
+- bcryptjs
+- OpenAI SDK
+- OpenRouter API
 - Express Validator
 - Express Rate Limit
+- Helmet
+- Morgan
+- CORS
 - Dotenv
 
 ---
@@ -100,13 +133,16 @@ Built using **React, Vite, Tailwind CSS, Monaco Editor, Express.js, SQLite, Pris
 AI-Code-Review-Assistant
 │
 ├── backend
+│   ├── config
 │   ├── controllers
 │   ├── middleware
+│   ├── models
 │   ├── prisma
 │   │   ├── schema.prisma
 │   │   └── dev.db
 │   ├── routes
 │   ├── services
+│   │   └── aiService.js
 │   ├── validators
 │   ├── .env.example
 │   ├── package.json
@@ -124,9 +160,9 @@ AI-Code-Review-Assistant
 │   │   ├── utils
 │   │   ├── App.jsx
 │   │   └── main.jsx
-│   ├── index.html
+│   ├── package.json
 │   ├── vite.config.js
-│   └── package.json
+│   └── index.html
 │
 ├── README.md
 └── package.json
@@ -159,7 +195,7 @@ AI-Code-Review-Assistant
 
 ---
 
-## Clone the Repository
+## Clone Repository
 
 ```bash
 git clone https://github.com/manjubhavya2210/AI-Code-Review-Assistant.git
@@ -169,7 +205,9 @@ cd AI-Code-Review-Assistant
 
 ---
 
-## Backend Setup
+## Install Dependencies
+
+### Backend
 
 ```bash
 cd backend
@@ -177,7 +215,25 @@ cd backend
 npm install
 ```
 
-Create a `.env` file inside the backend folder.
+### Frontend
+
+```bash
+cd ../frontend
+
+npm install
+```
+
+---
+
+## Configure Environment Variables
+
+Create a file named:
+
+```
+backend/.env
+```
+
+Add the following:
 
 ```env
 PORT=5000
@@ -190,41 +246,53 @@ JWT_EXPIRE=30d
 
 CLIENT_URL=http://localhost:5173
 
-GEMINI_API_KEY=your_google_gemini_api_key
+OPENROUTER_API_KEY=your_openrouter_api_key
 
-GEMINI_MODEL=gemini-flash-latest
+OPENROUTER_MODEL=google/gemini-2.5-flash
 ```
 
-Run backend:
+---
+
+## Setup Database
+
+```bash
+cd backend
+
+npx prisma generate
+
+npx prisma migrate dev
+```
+
+---
+
+## Start Backend
 
 ```bash
 npm run dev
 ```
 
+Backend runs at:
+
+```
+http://localhost:5000
+```
+
 ---
 
-## Frontend Setup
+## Start Frontend
 
 Open another terminal.
 
 ```bash
 cd frontend
 
-npm install
-
 npm run dev
 ```
 
-Frontend:
+Frontend runs at:
 
 ```
 http://localhost:5173
-```
-
-Backend:
-
-```
-http://localhost:5000
 ```
 
 ---
@@ -234,34 +302,40 @@ http://localhost:5000
 ## Authentication
 
 ```
-POST /api/auth/register
+POST   /api/auth/register
 
-POST /api/auth/login
+POST   /api/auth/login
 
-POST /api/auth/forgot-password
+POST   /api/auth/forgot-password
 
-POST /api/auth/reset-password
+POST   /api/auth/reset-password
 
-GET /api/auth/profile
+GET    /api/auth/profile
 ```
 
 ---
 
-## Reviews
+## AI Review
 
 ```
-POST /api/review
-
-GET /api/review/history
-
-GET /api/review/:id
-
-DELETE /api/review/:id
+POST   /api/review
 ```
 
 ---
 
-## Profile
+## Review History
+
+```
+GET      /api/review/history
+
+GET      /api/review/:id
+
+DELETE   /api/review/:id
+```
+
+---
+
+## User Profile
 
 ```
 GET /api/profile
@@ -269,48 +343,54 @@ GET /api/profile
 
 ---
 
-# 📸 Application Screenshots
+# 📸 Screenshots
 
-Add screenshots inside a folder named:
+Create a folder named:
 
 ```
 screenshots
 ```
 
-Example:
+Add screenshots such as:
 
 ```
 screenshots/
-
-login.png
-
-dashboard.png
-
-new-review.png
-
-history.png
-
-profile.png
+│
+├── login.png
+├── register.png
+├── dashboard.png
+├── editor.png
+├── review.png
+├── history.png
+├── profile.png
 ```
 
-Then display them like this:
+Display them like this:
 
 ```markdown
 ## Login
 
 ![Login](screenshots/login.png)
 
+---
+
 ## Dashboard
 
 ![Dashboard](screenshots/dashboard.png)
 
+---
+
 ## AI Review
 
-![Review](screenshots/new-review.png)
+![Review](screenshots/review.png)
+
+---
 
 ## Review History
 
 ![History](screenshots/history.png)
+
+---
 
 ## Profile
 
@@ -319,35 +399,37 @@ Then display them like this:
 
 ---
 
-# 🚀 Future Improvements
+# 🚀 Future Enhancements
 
-- GitHub Pull Request Integration
 - AI Streaming Responses
 - Export Review as PDF
+- GitHub Repository Integration
+- Pull Request Review
 - Team Collaboration
 - Review Sharing
-- Multi-User Workspace
-- Code Diff Viewer
-- AI Auto Fix Suggestions
+- Multi-Language Translation
+- Code Comparison
+- AI Auto-Fix Suggestions
+- Cloud Deployment
 
 ---
 
 # 👩‍💻 Author
 
-**Manju Bhavya**
+**Chakka Aishitha**
 
-GitHub:
+B.Tech – Computer Science
 
-https://github.com/manjubhavya2210
+GitHub: https://github.com/manjubhavya2210
 
 ---
 
-# ⭐ Support
+# ⭐ Show Your Support
 
-If you like this project, consider giving it a ⭐ on GitHub.
+If you found this project useful, consider giving it a ⭐ on GitHub.
 
 ---
 
 # 📄 License
 
-This project is developed for learning, portfolio, and educational purposes.
+This project is created for educational, learning, and portfolio purposes.
